@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ariel MMM · לוח בקרת מדיה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Ariel University brand (from site): deep navy primary + teal accent on a clean light base */
+  --bg:#f4f5f8; --panel:#ffffff; --panel-2:#eef0f5; --line:#dfe3ec;
+  --ink:#1c2150; --ink-dim:#5b6079; --ink-faint:#969ab4;
+  --brand:#222a63; --brand-deep:#171b4d; --brand-soft:#e3f1f2;
+  --meta:#2f6f8f; --google:#e0a32e; --tv2:#c0506a; --linkedin:#3a7ca5; --tiktok:#17a3a8;
+  --accent:#159aa6; --accent-deep:#127e88; --accent-warm:#e0a32e;
+  --grid:#e8eaf1; --good:#159aa6; --bad:#c0506a; --warn:#d8962a;
+  --shadow:0 10px 34px rgba(28,33,80,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:'Heebo',sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:'IBM Plex Mono',monospace;font-feature-settings:"tnum"}
+button{font-family:inherit;cursor:pointer}
+header{background:linear-gradient(160deg,var(--brand) 0%,var(--brand-deep) 100%);border-bottom:3px solid var(--accent);padding:18px 28px 0;position:sticky;top:0;z-index:50;box-shadow:0 4px 20px rgba(23,27,77,.20)}
+.head-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo-mark{width:46px;height:46px;border-radius:11px;flex-shrink:0;background:linear-gradient(150deg,#fff,#eaf4f4);display:grid;place-items:center;font-weight:800;color:var(--brand);font-size:22px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-family:'Heebo',sans-serif}
+.brand h1{font-size:18px;font-weight:800;letter-spacing:-.3px;line-height:1.15;color:#fff}
+.brand .sub{font-size:12px;color:rgba(255,255,255,.72);font-weight:400;margin-top:2px}
+.head-status{display:flex;gap:18px;align-items:center;font-size:12px;color:rgba(255,255,255,.8)}
+.live-dot{display:inline-flex;align-items:center;gap:6px}
+.live-dot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+nav.tabs{display:flex;gap:2px;margin-top:16px;flex-wrap:wrap}
+nav.tabs button{background:transparent;border:none;color:rgba(255,255,255,.62);padding:11px 16px;font-size:13.5px;font-weight:500;position:relative;border-radius:8px 8px 0 0;transition:color .15s;white-space:nowrap}
+nav.tabs button .tnum{font-family:'IBM Plex Mono',monospace;font-size:11px;color:rgba(255,255,255,.45);margin-left:6px}
+nav.tabs button:hover{color:rgba(255,255,255,.9)}
+nav.tabs button.active{color:var(--brand);background:var(--bg)}
+nav.tabs button.active .tnum{color:var(--accent)}
+nav.tabs button.active::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--accent)}
+main{padding:26px 28px 60px;max-width:1360px;margin:0 auto}
+.tabpane{display:none;animation:fade .35s ease}
+.tabpane.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pane-title{font-size:22px;font-weight:800;letter-spacing:-.4px;margin-bottom:4px}
+.pane-desc{font-size:14px;color:var(--ink-dim);margin-bottom:22px;max-width:780px;line-height:1.5}
+.grid{display:grid;gap:16px}
+.g-5{grid-template-columns:repeat(5,1fr)}
+.g-4{grid-template-columns:repeat(4,1fr)}
+.g-3{grid-template-columns:repeat(3,1fr)}
+.g-2{grid-template-columns:repeat(2,1fr)}
+.g-2-1{grid-template-columns:2fr 1fr}
+@media(max-width:1000px){.g-5{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.g-4{grid-template-columns:repeat(2,1fr)}.g-3,.g-2,.g-2-1,.g-5{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 1px 3px rgba(20,48,47,.04),0 6px 18px rgba(20,48,47,.04)}
+.card h3{font-size:13px;font-weight:600;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.kpi .num{font-size:28px;font-weight:800;letter-spacing:-1px;line-height:1}
+.kpi .num small{font-size:14px;font-weight:600;color:var(--ink-dim);margin-right:3px}
+.kpi .lbl{font-size:12px;color:var(--ink-dim);margin-top:7px}
+.kpi .delta{font-size:11.5px;margin-top:9px;font-weight:600;display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:6px}
+.delta.up{color:var(--good);background:rgba(61,220,151,.1)}
+.delta.dn{color:var(--bad);background:rgba(232,93,117,.1)}
+.delta.flat{color:var(--ink-dim);background:rgba(154,167,184,.08)}
+.kpi .tag{position:absolute;top:18px;left:18px;font-size:10px;font-family:'IBM Plex Mono',monospace}
+.kpi{position:relative}
+.bar-accent{height:3px;border-radius:3px;margin-top:14px;background:var(--line);overflow:hidden}
+.bar-accent>span{display:block;height:100%;border-radius:3px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-dim);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.control-row{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.ctrl{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:13px 16px;flex:1;min-width:200px}
+.ctrl label{font-size:12px;color:var(--ink-dim);display:block;margin-bottom:9px;font-weight:500}
+.ctrl .val{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--ink);font-size:13px}
+input[type=range]{-webkit-appearance:none;width:100%;height:5px;border-radius:5px;background:var(--line);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 0 0 4px rgba(61,220,151,.18);transition:transform .1s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:none;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 0 0 4px rgba(61,220,151,.18)}
+input[type=number],select{background:var(--panel-2);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:10px 12px;font-family:'IBM Plex Mono',monospace;font-size:14px;width:100%;outline:none;transition:border .15s}
+input[type=number]:focus,select:focus{border-color:var(--accent)}
+.seg{display:inline-flex;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{background:transparent;border:none;color:var(--ink-dim);padding:8px 14px;border-radius:7px;font-size:13px;font-weight:500;transition:all .15s}
+.seg button.active{background:var(--brand);color:#fff;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:right;font-weight:600;color:var(--ink-faint);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid var(--grid)}
+tr:last-child td{border-bottom:none}
+td.mono{font-family:'IBM Plex Mono',monospace}
+.ch-name{display:flex;align-items:center;gap:9px;font-weight:600}
+.mini-bar{height:6px;border-radius:4px;background:var(--line);overflow:hidden;min-width:60px}
+.mini-bar>span{display:block;height:100%}
+.note{background:rgba(74,140,247,.07);border:1px solid rgba(74,140,247,.2);border-radius:11px;padding:14px 16px;font-size:13px;color:var(--ink-dim);line-height:1.55;display:flex;gap:11px}
+.note .ic{color:var(--meta);font-size:16px;flex-shrink:0;margin-top:1px}
+.note.warm{background:rgba(255,180,84,.07);border-color:rgba(255,180,84,.22)}
+.note.warm .ic{color:var(--accent-warm)}
+.note.good{background:rgba(61,220,151,.07);border-color:rgba(61,220,151,.22)}
+.note.good .ic{color:var(--accent)}
+svg{display:block;width:100%;overflow:visible}
+.axis-l{fill:var(--ink-faint);font-size:11px;font-family:'IBM Plex Mono',monospace}
+.gridline{stroke:var(--grid);stroke-width:1}
+.tooltip{position:fixed;background:var(--brand-deep);color:#fff;border:1px solid var(--brand-deep);border-radius:9px;padding:9px 12px;font-size:12px;pointer-events:none;opacity:0;transition:opacity .12s;z-index:200;box-shadow:var(--shadow);max-width:240px}
+.tooltip .tt-t{font-weight:600;margin-bottom:4px}
+.tooltip .tt-r{display:flex;justify-content:space-between;gap:16px;color:var(--ink-dim)}
+.tooltip .tt-r b{color:var(--ink);font-family:'IBM Plex Mono',monospace}
+.split{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.help{font-size:11px;color:var(--ink-faint);margin-top:7px;line-height:1.45}
+footer{border-top:1px solid var(--line);padding:18px 28px;font-size:11.5px;color:var(--ink-faint);text-align:center;font-family:'IBM Plex Mono',monospace}
+.btn-primary{background:var(--brand);color:#fff;border:none;border-radius:10px;padding:11px 20px;font-weight:700;font-size:13.5px;transition:transform .1s,box-shadow .15s}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(61,220,151,.3)}
+.btn-ghost{background:var(--panel-2);color:var(--ink-dim);border:1px solid var(--line);border-radius:10px;padding:11px 18px;font-weight:600;font-size:13px;transition:all .15s}
+.btn-ghost:hover{color:var(--ink);border-color:var(--ink-faint)}
+.tv-result{background:linear-gradient(135deg,var(--brand-soft),#fff);border:1px solid var(--brand-soft)}
+.big-fig{font-size:36px;font-weight:800;letter-spacing:-1.5px;font-family:'IBM Plex Mono',monospace}
+.scenario-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--grid);font-size:13.5px}
+.scenario-row:last-child{border:none}
+/* budget planner channel rows */
+.chan-input{display:grid;grid-template-columns:130px 1fr 130px;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--grid)}
+.chan-input:last-child{border:none}
+.chan-input .ci-name{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px}
+.chan-input .ci-out{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--ink-dim)}
+.chan-input .ci-out b{color:var(--ink);display:block;font-size:15px}
+@media(max-width:700px){.chan-input{grid-template-columns:1fr;gap:8px}}
+.scn-card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel-2);position:relative}
+.scn-card.win{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.scn-tag{position:absolute;top:-9px;right:14px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px}
+.pill{font-size:11px;font-family:'IBM Plex Mono',monospace;padding:3px 8px;border-radius:20px;font-weight:600}
+@media print{header{position:static}nav.tabs,.no-print{display:none!important}.tabpane{display:block!important}body{background:#fff;color:#000}.card{break-inside:avoid;border-color:#ccc}}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-top">
+    <div class="brand">
+      <div class="logo-mark">א</div>
+      <div>
+        <h1>אוניברסיטת אריאל · מודל MMM לתארים מתקדמים</h1>
+        <div class="sub">לוח בקרת מדיה · קמפיין יום פתוח 7.8.2026 · אונליין + אופליין</div>
+      </div>
+    </div>
+    <div class="head-status">
+      <span class="live-dot" id="liveLbl">דאטה מוטמע</span>
+      <button class="btn-ghost no-print" id="dataBtn" style="padding:7px 14px;font-size:12px">חיבור דאטה</button>
+      <button class="btn-ghost no-print" onclick="window.print()" style="padding:7px 14px;font-size:12px">הדפסה / PDF</button>
+    </div>
+  </div>
+  <div id="dataPanel" class="no-print" style="display:none;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;margin-top:14px;padding:16px;backdrop-filter:blur(4px)">
+    <div style="font-size:13px;color:#fff;font-weight:600;margin-bottom:4px">רענון דאטה חי מ-Google Sheets</div>
+    <div style="font-size:11.5px;color:rgba(255,255,255,.62);line-height:1.5;margin-bottom:13px">בגוגל שיטס: File → Share → <b>Publish to web</b> → בחר את הגיליון → פורמט <b>CSV</b> → Publish. הדבק כאן את שני הלינקים (נגמרים ב-<span class="mono">output=csv</span>).</div>
+    <div style="display:grid;grid-template-columns:90px 1fr;gap:10px 12px;align-items:center">
+      <label style="font-size:12px;color:rgba(255,255,255,.85)">Google Ads</label>
+      <input type="text" id="urlGoogle" placeholder="https://docs.google.com/.../pub?gid=...&output=csv" style="font-size:12px;padding:8px 10px;background:rgba(255,255,255,.9);color:#1c2150;border:1px solid rgba(255,255,255,.3)">
+      <label style="font-size:12px;color:rgba(255,255,255,.85)">Meta Ads</label>
+      <input type="text" id="urlMeta" placeholder="https://docs.google.com/.../pub?gid=...&output=csv" style="font-size:12px;padding:8px 10px;background:rgba(255,255,255,.9);color:#1c2150;border:1px solid rgba(255,255,255,.3)">
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:13px;flex-wrap:wrap">
+      <button class="btn-primary" id="refreshBtn" style="padding:9px 20px">רענן דאטה ↻</button>
+      <button class="btn-ghost" id="restoreBtn" style="padding:9px 16px;color:#fff;border-color:rgba(255,255,255,.3)">חזור לדאטה מוטמע</button>
+      <span id="refreshMsg" style="font-size:12px;color:rgba(255,255,255,.75)"></span>
+    </div>
+  </div>
+  <nav class="tabs" id="tabnav">
+    <button class="active" data-tab="overview"><span class="tnum">01</span> סקירה</button>
+    <button data-tab="lag"><span class="tnum">02</span> מודל Lag</button>
+    <button data-tab="tv"><span class="tnum">03</span> רכש טלוויזיה</button>
+    <button data-tab="planner"><span class="tnum">04</span> תכנון תקציב</button>
+    <button data-tab="scenarios"><span class="tnum">05</span> השוואת תרחישים</button>
+    <button data-tab="optimize"><span class="tnum">06</span> אופטימיזציה</button>
+  </nav>
+</header>
+
+<main>
+<!-- TAB 1 OVERVIEW -->
+<section class="tabpane active" id="tab-overview">
+  <div class="pane-title">תמונת מצב — היכן הכסף עובד</div>
+  <div class="pane-desc">סיכום ביצועי הדאטה ההיסטורי מערוצי הדיגיטל, בתוספת טלוויזיה (מטאב הרכש) וערוצי LinkedIn/TikTok (ערכי benchmark לכיול). כל מספרי Meta ו-Google נגזרים ישירות מהנתונים שצורפו.</div>
+  <div class="grid g-4" id="kpiRow"></div>
+  <div class="grid g-2-1" style="margin-top:16px">
+    <div class="card"><h3>תרומת ערוצים — לידים מול תקציב</h3><div id="contribChart"></div><div class="legend" id="contribLegend"></div></div>
+    <div class="card"><h3>יעילות לפי ערוץ (CPL)</h3><div id="effChart"></div><p class="help">עמודה קצרה = ליד זול. הקו המנוקד הוא ה-CPL המשוקלל הכולל.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>פירוט ערוצים</h3>
+    <table id="channelTable"><thead><tr><th>ערוץ</th><th>חשיפות</th><th>קליקים</th><th>CTR</th><th>לידים</th><th>תקציב</th><th>CPL</th><th>נתח לידים</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div class="note good" style="margin-top:16px"><span class="ic">◆</span><div><b>הקריאה האסטרטגית:</b> מטא היא מכונת הנפח (~73% מהלידים, CPL ~₪107). גוגל יקרה יותר (~₪202) אך לוכדת כוונת רכישה. LinkedIn ו-TikTok הם ערוצי benchmark שמייצגים את קהל בטי המחקרי וקהל שגיא הצעיר מהמצגת. הטאב הבא מראה כיצד פער הזמן בין ליד להרשמה משנה את הייחוס האמיתי.</div></div>
+</section>
+
+<!-- TAB 2 LAG -->
+<section class="tabpane" id="tab-lag">
+  <div class="pane-title">מודל ה-Lag — הלב של ה-MMM</div>
+  <div class="pane-desc">הרשמה לתואר שני אינה אירוע מיידי. בין הליד לסגירת ההרשמה עוברים חודשים. כאן קובעים את אורך חלון ההמרה ואת צורת דעיכת המדיה (adstock), ורואים בזמן אמת איך הייחוס נע בין הערוצים.</div>
+  <div class="control-row">
+    <div class="ctrl"><label>חלון המרה — מהליד לסגירת הרשמה <span class="val" id="lagVal">3 חודשים</span></label><input type="range" id="lagSlider" min="0" max="6" step="1" value="3"><div class="help">0 = המרה מיידית (כמו תואר ראשון) · 6 = מחזור החלטה ארוך</div></div>
+    <div class="ctrl" style="flex:0 0 auto;min-width:auto"><label>צורת ה-Adstock</label><div class="seg" id="decaySeg"><button data-decay="geometric" class="active">דעיכה גאומטרית</button><button data-decay="linear">פיזור לינארי</button><button data-decay="delayed">שיא מושהה</button></div></div>
+  </div>
+  <div class="control-row">
+    <div class="ctrl"><label>קצב דעיכת זיכרון המדיה (λ) <span class="val" id="decayVal">0.55</span></label><input type="range" id="decaySlider" min="0.1" max="0.9" step="0.05" value="0.55"><div class="help">ערך גבוה = השפעת המדיה נמשכת זמן רב יותר</div></div>
+    <div class="ctrl"><label>שיעור המרה מליד להרשמה <span class="val" id="cvrVal">22%</span></label><input type="range" id="cvrSlider" min="5" max="40" step="1" value="22"><div class="help">אחוז הלידים שמבשילים להרשמה בתום החלון</div></div>
+  </div>
+  <div class="split">
+    <div class="card"><h3>השפעת מדיה לאורך זמן — מתי הליד הופך להרשמה</h3><div id="lagChart"></div><div class="legend"><span><i class="dot" style="background:var(--meta)"></i>עוצמת השפעה</span><span><i class="dot" style="background:var(--accent)"></i>בשלות מצטברת</span></div></div>
+    <div class="card"><h3>ייחוס הרשמות מתוקן-Lag</h3><div id="attribBars"></div><div class="note warm" style="margin-top:14px"><span class="ic">▲</span><div id="lagInsight"></div></div></div>
+  </div>
+  <div class="grid g-3" style="margin-top:16px" id="lagKpis"></div>
+</section>
+
+<!-- TAB 3 TV -->
+<section class="tabpane" id="tab-tv">
+  <div class="pane-title">רכש טלוויזיה — מ-GRP לתקציב מדיה</div>
+  <div class="pane-desc">הזן GRP ו-CPP, והמערכת מחשבת את תקציב הטלוויזיה ומזרימה אותו אוטומטית כערוץ אופליין למודל. אפקט ה-halo על גוגל (טלוויזיה שמייצרת חיפושים) נשלט במחוון ייעודי ונכנס לתחזית.</div>
+  <div class="g-2" style="display:grid;gap:16px">
+    <div class="card"><h3>קלט תכנון רכש</h3>
+      <div style="margin-bottom:16px"><label style="font-size:12px;color:var(--ink-dim);display:block;margin-bottom:8px;font-weight:500">סך נקודות רייטינג — GRP</label><input type="number" id="grpIn" value="1200" min="0" step="50"><p class="help">1 GRP = חשיפה לאחוז אחד מקהל היעד.</p></div>
+      <div style="margin-bottom:16px"><label style="font-size:12px;color:var(--ink-dim);display:block;margin-bottom:8px;font-weight:500">עלות לנקודה — CPP (₪)</label><input type="number" id="cppIn" value="185" min="0" step="5"><p class="help">מחיר נקודת רייטינג לפי דיל הרכש.</p></div>
+      <div style="margin-bottom:16px"><label style="font-size:12px;color:var(--ink-dim);display:block;margin-bottom:8px;font-weight:500">גודל קהל יעד (נפשות)</label><input type="number" id="audIn" value="450000" min="0" step="10000"><p class="help">אומדן קהל המתעניינים בתואר מתקדם.</p></div>
+      <div style="margin-bottom:16px"><label style="font-size:12px;color:var(--ink-dim);display:block;margin-bottom:8px;font-weight:500">המרת חשיפה לליד ישיר (TV) <span class="val mono" id="tvCvrVal">0.012%</span></label><input type="range" id="tvCvrSlider" min="0.4" max="4" step="0.1" value="1.2"><p class="help">אחוז החשיפות שמייצרות ליד ישיר.</p></div>
+      <div><label style="font-size:12px;color:var(--ink-dim);display:block;margin-bottom:8px;font-weight:500">אפקט Halo על גוגל <span class="val mono" id="haloVal">+8%</span></label><input type="range" id="haloSlider" min="0" max="25" step="1" value="8"><p class="help">בכמה % טלוויזיה מגדילה את לידי החיפוש בגוגל. זה הטיעון המרכזי להצדקת תקציב הטלוויזיה.</p></div>
+    </div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="card tv-result"><h3>תקציב טלוויזיה מחושב</h3><div class="big-fig" id="tvBudget" style="color:var(--tv2)">₪222,000</div><div class="kpi lbl" style="margin-top:6px">GRP × CPP · מוזרם אוטומטית למודל</div><div class="bar-accent"><span id="tvBudgetBar" style="background:var(--tv2);width:30%"></span></div><div class="help" id="tvBudgetShare"></div></div>
+      <div class="grid g-2" style="gap:14px">
+        <div class="card kpi"><div class="num mono" id="tvImpr">—</div><div class="lbl">חשיפות (Impacts)</div></div>
+        <div class="card kpi"><div class="num mono" id="tvReach">—</div><div class="lbl">Reach · תדירות</div></div>
+        <div class="card kpi"><div class="num mono" id="tvLeads" style="color:var(--tv2)">—</div><div class="lbl">לידים ישירים</div></div>
+        <div class="card kpi"><div class="num mono" id="tvHalo" style="color:var(--google)">—</div><div class="lbl">לידי Halo לגוגל</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>טלוויזיה בהקשר — CPL מול שאר הערוצים</h3><div id="tvCompareChart"></div><p class="help">ה-CPL הישיר של טלוויזיה גבוה, אך ערכה האמיתי בהגדלת הביקוש לחיפוש (halo) — שנכנס לתחזית.</p></div>
+</section>
+
+<!-- TAB 4 PLANNER -->
+<section class="tabpane" id="tab-planner">
+  <div class="pane-title">תכנון תקציב — שולחן העבודה</div>
+  <div class="pane-desc">קבע תקציב נפרד לכל ערוץ וראה בזמן אמת את ההשפעה על לידים והרשמות. לכל ערוץ עקומת רוויה: ככל שמזרימים יותר תקציב, ה-CPL מטפס (הקהל הזול מתמצה). זהו ההבדל בין תכנון מקצועי לחישוב לינארי תמים.</div>
+  <div class="split">
+    <div class="card"><h3>הקצאת תקציב לפי ערוץ</h3>
+      <div id="plannerInputs"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+        <span style="font-size:13px;color:var(--ink-dim)">סך תקציב מתוכנן</span>
+        <span class="mono" style="font-size:20px;font-weight:800" id="plTotal">—</span>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button class="btn-ghost" id="plReset">איפוס לבסיס היסטורי</button>
+        <button class="btn-primary" id="plSave">שמור כתרחיש →</button>
+      </div>
+    </div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="card kpi"><div class="num mono" id="plLeads" style="color:var(--meta)">—</div><div class="lbl">סך לידים חזויים (כולל רוויה)</div></div>
+      <div class="card kpi"><div class="num mono" id="plEnroll" style="color:var(--accent)">—</div><div class="lbl">הרשמות חזויות (מתוקן-Lag)</div></div>
+      <div class="card"><div class="scenario-row"><span>CPA ממוצע</span><b class="mono" id="plCpa">—</b></div><div class="scenario-row"><span>CPL משוקלל</span><b class="mono" id="plCpl">—</b></div><div class="scenario-row"><span>חלון Lag פעיל</span><b class="mono" id="plLag">—</b></div></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>עקומות רוויה — תשואה שולית פוחתת לכל ערוץ</h3><div id="satChart"></div><p class="help">הנקודה המסומנת = התקציב הנוכחי שלך לאותו ערוץ. ככל שהעקומה משתטחת, כל שקל נוסף מביא פחות לידים. החלק התלול = "כסף יעיל".</p></div>
+</section>
+
+<!-- TAB 5 SCENARIOS -->
+<section class="tabpane" id="tab-scenarios">
+  <div class="pane-title">השוואת תרחישים — לוועדה</div>
+  <div class="pane-desc">שמור עד שלושה תרחישי תקציב מטאב התכנון והשווה אותם זה לצד זה. התרחיש עם ההרשמות הגבוהות ביותר מסומן כמוביל. כלי שכנוע ישיר מול ועדת המכרזים.</div>
+  <div class="grid g-3" id="scnCards"></div>
+  <div class="card" style="margin-top:16px"><h3>השוואה ויזואלית — הרשמות חזויות</h3><div id="scnChart"></div></div>
+  <div id="scnEmpty" class="note" style="margin-top:16px"><span class="ic">◆</span><div>עדיין לא נשמרו תרחישים. עבור לטאב "תכנון תקציב", קבע הקצאה ולחץ "שמור כתרחיש". אפשר לשמור עד 3 ולהשוות.</div></div>
+</section>
+
+<!-- TAB 6 OPTIMIZE -->
+<section class="tabpane" id="tab-optimize">
+  <div class="pane-title">אופטימיזציה — איך לפצל את התקציב</div>
+  <div class="pane-desc">המודל משווה את ההקצאה הנוכחית להקצאה ממוטבת לפי יעילות שולית. גרור את התקציב הכולל וראה את ההמלצה לפיצול ואת הרווח בהרשמות — ללא תוספת תקציב.</div>
+  <div class="control-row">
+    <div class="ctrl"><label>תקציב כולל להקצאה <span class="val" id="optBudgetVal">—</span></label><input type="range" id="optBudget" min="500000" max="2800000" step="50000" value="1360000"></div>
+    <div class="ctrl" style="flex:0 0 auto;min-width:auto"><label>אסטרטגיה</label><div class="seg" id="optSeg"><button data-strat="volume" class="active">מקסום נפח</button><button data-strat="efficiency">מקסום יעילות</button><button data-strat="balanced">מאוזן</button></div></div>
+  </div>
+  <div class="split">
+    <div class="card"><h3>הקצאה: נוכחי מול מומלץ</h3><div id="optChart"></div><div class="legend"><span><i class="dot" style="background:var(--ink-faint)"></i>נוכחי</span><span><i class="dot" style="background:var(--accent)"></i>מומלץ</span></div></div>
+    <div class="card"><h3>תוצאת המהלך</h3><div class="kpi" style="margin-bottom:8px"><div class="num mono" id="optGain" style="color:var(--accent)">—</div><div class="lbl">הרשמות נוספות מהקצאה מחדש</div></div><div class="bar-accent" style="margin:14px 0"><span id="optGainBar" style="background:var(--accent);width:0%"></span></div><div id="optTable"></div></div>
+  </div>
+  <div class="note good" style="margin-top:16px"><span class="ic">◆</span><div id="optInsight"></div></div>
+</section>
+</main>
+
+<footer>לוח בקרת MMM · Meta 7,433 לידים / ₪793,950 · Google 2,821 המרות / ₪570,746 · LinkedIn/TikTok = benchmark לכיול · המודלים הם סימולציית תכנון ואינם תחליף ל-MMM סטטיסטי על דאטה יומי</footer>
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+/* ===== DATA ===== */
+const DATA = {
+  meta:    {name:'Meta', key:'meta', color:'var(--meta)', hex:'#4a8cf7', impr:25570927, clicks:188447, leads:7433, cost:793949.95, cycle:0.55, sat:0.78, bench:false},
+  google:  {name:'Google', key:'google', color:'var(--google)', hex:'#f2b138', impr:548640, clicks:66674, leads:2821, cost:570746.19, cycle:0.20, sat:0.72, bench:false},
+  tv:      {name:'טלוויזיה', key:'tv', color:'var(--tv2)', hex:'#e85d75', impr:0, clicks:0, leads:0, cost:0, cycle:0.85, sat:0.65, bench:false},
+  linkedin:{name:'LinkedIn', key:'linkedin', color:'var(--linkedin)', hex:'#3a96d4', impr:1200000, clicks:9600, leads:480, cost:120000, cycle:0.70, sat:0.80, bench:true},
+  tiktok:  {name:'TikTok', key:'tiktok', color:'var(--tiktok)', hex:'#39b58a', impr:6500000, clicks:78000, leads:1100, cost:88000, cycle:0.30, sat:0.70, bench:true}
+};
+// per-channel planned budget (starts at historical)
+let plan = {meta:793950, google:570746, tv:0, linkedin:120000, tiktok:88000};
+let tvHaloLeads = 0; // leads TV adds to google via halo
+
+// snapshot of embedded baseline so we can always restore
+const EMBEDDED = {
+  meta:   {impr:25570927, clicks:188447, leads:7433, cost:793949.95},
+  google: {impr:548640, clicks:66674, leads:2821, cost:570746.19}
+};
+
+/* ---- CSV parsing ---- */
+function parseCSV(text){
+  // robust enough for Google's published CSV: handles quoted fields with commas
+  const rows=[];let row=[],cell='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){ if(c=='"'){ if(text[i+1]=='"'){cell+='"';i++;} else q=false; } else cell+=c; }
+    else { if(c=='"')q=true; else if(c==','){row.push(cell);cell='';} else if(c=='\n'){row.push(cell);rows.push(row);row=[];cell='';} else if(c=='\r'){} else cell+=c; }
+  }
+  if(cell.length||row.length){row.push(cell);rows.push(row);}
+  return rows.filter(r=>r.length>1 || (r.length==1&&r[0].trim()));
+}
+const num = v => { const n=parseFloat(String(v||'').replace(/[^0-9.\-]/g,'')); return isNaN(n)?0:n; };
+
+// find the header row (the one containing "Impressions") then sum the right columns
+function aggregateGoogle(rows){
+  let hi=rows.findIndex(r=>r.some(c=>/impressions/i.test(c)));
+  if(hi<0) hi=0;
+  const head=rows[hi].map(c=>c.toLowerCase().trim());
+  const ci=n=>head.findIndex(c=>c.includes(n));
+  const iImp=ci('impression'),iClk=ci('click'),iConv=ci('conversion'),iCost=ci('cost');
+  let t={impr:0,clicks:0,leads:0,cost:0};
+  for(let i=hi+1;i<rows.length;i++){const r=rows[i];if(!r||r.length<2)continue;
+    if(iImp>=0)t.impr+=num(r[iImp]); if(iClk>=0)t.clicks+=num(r[iClk]);
+    if(iConv>=0)t.leads+=num(r[iConv]); if(iCost>=0)t.cost+=num(r[iCost]);
+  }
+  return t;
+}
+function aggregateMeta(rows){
+  let hi=rows.findIndex(r=>r.some(c=>/impressions/i.test(c)));
+  if(hi<0) hi=0;
+  const head=rows[hi].map(c=>c.toLowerCase().trim());
+  const ci=n=>head.findIndex(c=>c.includes(n));
+  const iImp=ci('impression'),iClk=ci('click'),iCost=ci('cost');
+  const iWeb=head.findIndex(c=>c.includes('website')&&c.includes('lead'));
+  const iFb=head.findIndex(c=>(c.includes('on-facebook')||c.includes('facebook'))&&c.includes('lead'));
+  let t={impr:0,clicks:0,leads:0,cost:0};
+  for(let i=hi+1;i<rows.length;i++){const r=rows[i];if(!r||r.length<3)continue;
+    if(iImp>=0)t.impr+=num(r[iImp]); if(iClk>=0)t.clicks+=num(r[iClk]); if(iCost>=0)t.cost+=num(r[iCost]);
+    if(iWeb>=0)t.leads+=num(r[iWeb]); if(iFb>=0)t.leads+=num(r[iFb]);
+  }
+  return t;
+}
+
+function applyTotals(src, t){
+  DATA[src].impr=Math.round(t.impr); DATA[src].clicks=Math.round(t.clicks);
+  DATA[src].leads=Math.round(t.leads); DATA[src].cost=Math.round(t.cost*100)/100;
+}
+function refreshAll(){renderTV();renderOverview();renderLag();renderPlanner();renderOptimize();}
+
+async function fetchSheet(url){
+  const res=await fetch(url, {redirect:'follow'});
+  if(!res.ok) throw new Error('HTTP '+res.status);
+  return await res.text();
+}
+
+let dataLive=false;
+async function doRefresh(){
+  const gUrl=document.getElementById('urlGoogle').value.trim();
+  const mUrl=document.getElementById('urlMeta').value.trim();
+  const msg=document.getElementById('refreshMsg');
+  if(!gUrl && !mUrl){msg.textContent='הדבק לפחות לינק אחד שפורסם כ-CSV.';return;}
+  msg.style.color='rgba(255,255,255,.75)';msg.textContent='מרענן…';
+  let okG=false,okM=false,errs=[];
+  try{ if(gUrl){const txt=await fetchSheet(gUrl);const t=aggregateGoogle(parseCSV(txt));
+        if(t.impr>0||t.cost>0){applyTotals('google',t);plan.google=DATA.google.cost;okG=true;} else errs.push('Google: לא נמצאו נתונים');}
+  }catch(e){errs.push('Google: '+e.message);}
+  try{ if(mUrl){const txt=await fetchSheet(mUrl);const t=aggregateMeta(parseCSV(txt));
+        if(t.impr>0||t.cost>0){applyTotals('meta',t);plan.meta=DATA.meta.cost;okM=true;} else errs.push('Meta: לא נמצאו נתונים');}
+  }catch(e){errs.push('Meta: '+e.message);}
+  refreshAll();
+  if(okG||okM){
+    dataLive=true;
+    document.getElementById('liveLbl').textContent='דאטה חי · עודכן '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+    msg.style.color='#bfe9e2';
+    msg.textContent='✓ עודכן: '+[okG?'Google':null,okM?'Meta':null].filter(Boolean).join(' + ')+(errs.length?(' · '+errs.join(' · ')):'');
+  }else{
+    msg.style.color='#f3c0c8';
+    msg.textContent='הרענון נכשל. '+(errs.join(' · ')||'')+' — ייתכן שהגיליון לא פורסם כ-CSV או חסום. הנתונים המוטמעים נשמרו.';
+  }
+}
+function restoreEmbedded(){
+  applyTotals('google',EMBEDDED.google);applyTotals('meta',EMBEDDED.meta);
+  plan.google=570746;plan.meta=793950;dataLive=false;
+  document.getElementById('liveLbl').textContent='דאטה מוטמע';
+  document.getElementById('refreshMsg').style.color='rgba(255,255,255,.75)';
+  document.getElementById('refreshMsg').textContent='הוחזר לנתונים המוטמעים.';
+  refreshAll();
+}
+
+const fmt = n => n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e3?Math.round(n).toLocaleString('en-US'):Math.round(n).toString();
+const shek = n => '₪'+Math.round(n).toLocaleString('en-US');
+const pct = n => (n*100).toFixed(1)+'%';
+const tip = document.getElementById('tooltip');
+function showTip(e,h){tip.innerHTML=h;tip.style.opacity=1;moveTip(e);}
+function moveTip(e){let x=e.clientX+14,y=e.clientY+14;if(x+250>innerWidth)x=e.clientX-250;tip.style.left=x+'px';tip.style.top=y+'px';}
+function hideTip(){tip.style.opacity=0;}
+window.addEventListener('mousemove',e=>{if(tip.style.opacity==1)moveTip(e);});
+
+/* active channels: those with budget>0 OR historical */
+function channels(){return Object.values(DATA).filter(c=>c.cost>0 || plan[c.key]>0);}
+
+/* SATURATION MODEL: leads at a given spend for a channel.
+   base efficiency = leads/cost at historical scale. As spend rises above historical,
+   returns diminish via exponent c.sat (<1). CPL therefore climbs. */
+function leadsAtSpend(c, spend){
+  if(spend<=0) return 0;
+  const baseCost = c.cost>0 ? c.cost : (plan[c.key]||1);
+  const baseLeads = c.leads>0 ? c.leads : (spend/150); // bench channels: assume ~150 CPL base
+  const scale = spend/baseCost;
+  return baseLeads * Math.pow(scale, c.sat);
+}
+function cplAtSpend(c,spend){const l=leadsAtSpend(c,spend);return l>0?spend/l:0;}
+
+/* ===== TABS ===== */
+document.getElementById('tabnav').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#tabnav button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tabpane').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');document.getElementById('tab-'+b.dataset.tab).classList.add('active');
+});
+
+/* ===== TAB 1 OVERVIEW ===== */
+function renderOverview(){
+  const ch=channels();
+  const totLeads=ch.reduce((s,c)=>s+c.leads,0);
+  const totCost=ch.reduce((s,c)=>s+c.cost,0);
+  const totImpr=ch.reduce((s,c)=>s+c.impr,0);
+  const wCpl=totCost/totLeads;
+  const kpis=[
+    {tag:'01',num:fmt(totLeads),lbl:'סך לידים (היסטורי)',d:'up',dt:'+73% עשור',bar:'var(--accent)',pb:100},
+    {tag:'02',num:shek(totCost),lbl:'תקציב מצטבר',d:'flat',dt:ch.length+' ערוצים',bar:'var(--meta)',pb:80},
+    {tag:'03',num:'₪'+Math.round(wCpl),lbl:'CPL משוקלל',d:'dn',dt:'יעד ↓',bar:'var(--google)',pb:55},
+    {tag:'04',num:fmt(totImpr),lbl:'חשיפות',d:'up',dt:'25M+ Meta',bar:'var(--tv2)',pb:90}
+  ];
+  document.getElementById('kpiRow').innerHTML=kpis.map(k=>`<div class="card kpi"><span class="tag" style="color:var(--ink-faint)">${k.tag}</span><div class="num">${k.num}</div><div class="lbl">${k.lbl}</div><span class="delta ${k.d}">${k.d==='up'?'▲':k.d==='dn'?'▼':'■'} ${k.dt}</span><div class="bar-accent"><span style="width:${k.pb}%;background:${k.bar}"></span></div></div>`).join('');
+  drawContrib(ch,totLeads,totCost);drawEff(ch,wCpl);
+  document.querySelector('#channelTable tbody').innerHTML=ch.map(c=>{
+    const ctr=c.impr?(c.clicks/c.impr*100):0;const share=c.leads/totLeads;
+    return `<tr><td><span class="ch-name"><i class="dot" style="background:${c.color}"></i>${c.name}${c.bench?' <span class="pill" style="background:rgba(154,167,184,.12);color:var(--ink-faint)">benchmark</span>':''}</span></td><td class="mono">${fmt(c.impr)}</td><td class="mono">${fmt(c.clicks)}</td><td class="mono">${ctr.toFixed(2)}%</td><td class="mono"><b>${fmt(c.leads)}</b></td><td class="mono">${shek(c.cost)}</td><td class="mono">₪${Math.round(c.cost/c.leads)}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="mini-bar"><span style="width:${share*100}%;background:${c.color}"></span></div><span class="mono" style="font-size:12px">${pct(share)}</span></div></td></tr>`;
+  }).join('');
+}
+function drawContrib(ch,totLeads,totCost){
+  const W=560,H=240,pad=44;let svg=`<svg viewBox="0 0 ${W} ${H}">`;
+  const plotH=H-pad-30;
+  for(let i=0;i<=4;i++){const y=pad+plotH*(i/4);svg+=`<line class="gridline" x1="${pad}" y1="${y}" x2="${W-10}" y2="${y}"/><text class="axis-l" x="${pad-8}" y="${y+4}" text-anchor="end">${100-i*25}%</text>`;}
+  const groups=[{lbl:'נתח לידים',vals:ch.map(c=>({v:c.leads/totLeads,c:c.color,n:c.name}))},{lbl:'נתח תקציב',vals:ch.map(c=>({v:c.cost/totCost,c:c.color,n:c.name}))}];
+  const bw=Math.min(34,(W-160)/(2*ch.length));let gx=pad+46;
+  groups.forEach(g=>{let bx=gx;g.vals.forEach(d=>{const h=plotH*d.v;const y=pad+plotH-h;svg+=`<rect x="${bx}" y="${y}" width="${bw}" height="${h}" rx="4" fill="${d.c}" opacity=".9" onmousemove="showTip(event,'<div class=&quot;tt-t&quot;>${d.n}</div><div class=&quot;tt-r&quot;>${g.lbl}<b>${(d.v*100).toFixed(1)}%</b></div>')" onmouseleave="hideTip()" style="cursor:pointer"/>`;bx+=bw+5;});svg+=`<text class="axis-l" x="${gx+(g.vals.length*(bw+5))/2-3}" y="${H-8}" text-anchor="middle" style="font-size:12px;fill:var(--ink-dim)">${g.lbl}</text>`;gx+=g.vals.length*(bw+5)+56;});
+  svg+=`</svg>`;document.getElementById('contribChart').innerHTML=svg;
+  document.getElementById('contribLegend').innerHTML=ch.map(c=>`<span><i class="dot" style="background:${c.color}"></i>${c.name}</span>`).join('');
+}
+function drawEff(ch,wCpl){
+  const W=420,H=240,pad=42;const maxCpl=Math.max(...ch.map(c=>c.cost/c.leads),wCpl)*1.15;
+  const plotH=H-pad-30,plotW=W-pad-15;let svg=`<svg viewBox="0 0 ${W} ${H}">`;
+  for(let i=0;i<=4;i++){const y=pad+plotH*(i/4);svg+=`<line class="gridline" x1="${pad}" y1="${y}" x2="${W-10}" y2="${y}"/><text class="axis-l" x="${pad-6}" y="${y+4}" text-anchor="end">₪${Math.round(maxCpl*(1-i/4))}</text>`;}
+  const bw=Math.min(46,plotW/ch.length-14);
+  ch.forEach((c,i)=>{const cpl=c.cost/c.leads;const h=plotH*(cpl/maxCpl);const x=pad+14+i*(plotW/ch.length);const y=pad+plotH-h;svg+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="5" fill="${c.color}" onmousemove="showTip(event,'<div class=&quot;tt-t&quot;>${c.name}</div><div class=&quot;tt-r&quot;>CPL<b>₪${Math.round(cpl)}</b></div>')" onmouseleave="hideTip()" style="cursor:pointer"/><text class="axis-l" x="${x+bw/2}" y="${H-8}" text-anchor="middle" style="fill:var(--ink-dim);font-size:11px">${c.name}</text><text class="mono" x="${x+bw/2}" y="${y-6}" text-anchor="middle" style="fill:var(--ink);font-size:11px;font-weight:600">₪${Math.round(cpl)}</text>`;});
+  const wy=pad+plotH*(1-wCpl/maxCpl);svg+=`<line x1="${pad}" y1="${wy}" x2="${W-10}" y2="${wy}" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 4"/><text class="mono" x="${W-12}" y="${wy-6}" text-anchor="end" style="fill:var(--accent);font-size:11px">משוקלל ₪${Math.round(wCpl)}</text>`;
+  svg+=`</svg>`;document.getElementById('effChart').innerHTML=svg;
+}
+
+/* ===== TAB 2 LAG ===== */
+let lagState={lag:3,decay:'geometric',lambda:0.55,cvr:0.22};
+function adstockCurve(lag,decay,lambda){
+  const months=7;let w=new Array(months).fill(0);
+  if(lag===0){w[0]=1;return w;}
+  if(decay==='geometric'){for(let t=0;t<months;t++){if(t<=lag)w[t]=Math.pow(lambda,Math.abs(lag-t));}}
+  else if(decay==='linear'){for(let t=0;t<=lag;t++){w[t]=1-Math.abs(t-lag)/(lag+1);}}
+  else{for(let t=0;t<months;t++){const x=t/Math.max(lag,1);w[t]=Math.pow(x,2)*Math.exp(-x*2.2)*(t<=lag+1?1:0.3);}}
+  const s=w.reduce((a,b)=>a+b,0)||1;return w.map(v=>v/s);
+}
+function lagAttribution(){
+  const ch=channels();const {lag,cvr}=lagState;
+  const attrib=ch.map(c=>{const boost=1+c.cycle*(lag/6);return {...c,enroll:c.leads*cvr*boost,boost};});
+  return attrib;
+}
+function renderLag(){
+  const {lag,decay,lambda,cvr}=lagState;
+  const curve=adstockCurve(lag,decay,lambda);
+  const attrib=lagAttribution();const totEnroll=attrib.reduce((s,a)=>s+a.enroll,0);
+  drawLagChart(curve);drawAttribBars(attrib,totEnroll);
+  const immediate=channels().reduce((s,c)=>s+c.leads*cvr,0);
+  document.getElementById('lagKpis').innerHTML=`<div class="card kpi"><div class="num mono" style="color:var(--accent)">${fmt(totEnroll)}</div><div class="lbl">הרשמות חזויות (מתוקן-Lag)</div></div><div class="card kpi"><div class="num mono">${lag} <small>חודשים</small></div><div class="lbl">חלון המרה פעיל</div></div><div class="card kpi"><div class="num mono">${((totEnroll/immediate-1)*100).toFixed(0)}%</div><div class="lbl">שינוי בייחוס מול מודל מיידי</div></div>`;
+  const top=[...attrib].sort((a,b)=>b.boost-a.boost)[0];
+  document.getElementById('lagInsight').innerHTML=lag===0?`במודל מיידי (Lag=0) הקרדיט נוטה לערוץ שממיר מהר — גוגל. כך נראה תואר ראשון, אך זו תמונה מטעה לתואר שני.`:`בחלון של ${lag} חודשים, <b style="color:${top.color}">${top.name}</b> מקבל יותר קרדיט — למחזור ההחלטה הארוך שלו יש זמן להבשיל. מודל מיידי היה מתעלם מכך ומפנה אליו תקציב חסר.`;
+  renderPlanner();
+}
+function drawLagChart(curve){
+  const W=560,H=250,pad=44;const plotH=H-pad-34,plotW=W-pad-20;const months=['0','+1','+2','+3','+4','+5','+6'];
+  let svg=`<svg viewBox="0 0 ${W} ${H}">`;const maxW=Math.max(...curve,0.01)*1.2;
+  for(let i=0;i<=4;i++){const y=pad+plotH*(i/4);svg+=`<line class="gridline" x1="${pad}" y1="${y}" x2="${W-10}" y2="${y}"/>`;}
+  const stepX=plotW/(months.length-1);let cum=0;const pts=curve.map((w,i)=>{cum+=w;return {x:pad+i*stepX,y:pad+plotH*(1-cum),c:cum};});
+  curve.forEach((w,i)=>{const h=plotH*(w/maxW);const x=pad+i*stepX-14;const y=pad+plotH-h;svg+=`<rect x="${x}" y="${y}" width="28" height="${h}" rx="4" fill="var(--meta)" opacity=".25"/><text class="axis-l" x="${pad+i*stepX}" y="${H-12}" text-anchor="middle">${months[i]}</text>`;});
+  let path=pts.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ');svg+=`<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`;
+  pts.forEach(p=>{svg+=`<circle cx="${p.x}" cy="${p.y}" r="4" fill="var(--accent)" onmousemove="showTip(event,'<div class=&quot;tt-t&quot;>בשלות מצטברת</div><div class=&quot;tt-r&quot;>מתוך הליד<b>${(p.c*100).toFixed(0)}%</b></div>')" onmouseleave="hideTip()" style="cursor:pointer"/>`;});
+  svg+=`<text class="axis-l" x="${pad}" y="${pad-12}" style="fill:var(--ink-dim)">חודשים מרגע הליד →</text></svg>`;
+  document.getElementById('lagChart').innerHTML=svg;
+}
+function drawAttribBars(attrib,totEnroll){
+  let html='';attrib.sort((a,b)=>b.enroll-a.enroll).forEach(a=>{const share=a.enroll/totEnroll;html+=`<div style="margin-bottom:13px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="ch-name"><i class="dot" style="background:${a.color}"></i>${a.name}</span><span class="mono"><b>${fmt(a.enroll)}</b> <span style="color:var(--ink-faint)">(${pct(share)})</span></span></div><div class="mini-bar" style="height:9px"><span style="width:${share*100}%;background:${a.color}"></span></div></div>`;});
+  document.getElementById('attribBars').innerHTML=html;
+}
+document.getElementById('lagSlider').oninput=e=>{lagState.lag=+e.target.value;document.getElementById('lagVal').textContent=lagState.lag===0?'מיידי':lagState.lag+' חודשים';renderLag();};
+document.getElementById('decaySlider').oninput=e=>{lagState.lambda=+e.target.value;document.getElementById('decayVal').textContent=lagState.lambda.toFixed(2);renderLag();};
+document.getElementById('cvrSlider').oninput=e=>{lagState.cvr=+e.target.value/100;document.getElementById('cvrVal').textContent=e.target.value+'%';renderLag();};
+document.getElementById('decaySeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#decaySeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');lagState.decay=b.dataset.decay;renderLag();};
+
+/* ===== TAB 3 TV ===== */
+let tvState={grp:1200,cpp:185,aud:450000,cvr:0.012,halo:8};
+function renderTV(){
+  const {grp,cpp,aud,cvr,halo}=tvState;const budget=grp*cpp;const impacts=aud*(grp/100);
+  const freq=Math.max(1,grp<=100?1:Math.min(8,grp/35));const reach=Math.min(aud,impacts/freq);
+  const leads=Math.round(impacts*cvr/100);
+  DATA.tv.cost=budget;DATA.tv.leads=leads;DATA.tv.impr=Math.round(impacts);
+  plan.tv=budget; // TV budget always flows from the GRP×CPP calculation into the planner
+  // halo: % uplift on google leads
+  tvHaloLeads = Math.round(DATA.google.leads * (halo/100) * (budget>0?1:0));
+  document.getElementById('tvBudget').textContent=shek(budget);
+  const totCost=DATA.meta.cost+DATA.google.cost+budget+DATA.linkedin.cost+DATA.tiktok.cost;
+  document.getElementById('tvBudgetBar').style.width=Math.min(100,budget/totCost*100)+'%';
+  document.getElementById('tvBudgetShare').textContent=`~${(budget/totCost*100).toFixed(0)}% מהתקציב המשולב`;
+  document.getElementById('tvImpr').textContent=fmt(impacts);
+  document.getElementById('tvReach').textContent=fmt(reach)+' · '+freq.toFixed(1)+'×';
+  document.getElementById('tvLeads').textContent=fmt(leads);
+  document.getElementById('tvHalo').textContent='+'+fmt(tvHaloLeads);
+  document.getElementById('tvCvrVal').textContent=cvr.toFixed(3)+'%';
+  drawTVCompare();
+  renderOverview();renderLag();renderPlanner();renderOptimize();
+}
+function drawTVCompare(){
+  const ch=channels();const W=820,H=210,pad=40;const data=ch.map(c=>({n:c.name,cpl:c.leads>0?c.cost/c.leads:0,c:c.color}));
+  const maxCpl=Math.max(...data.map(d=>d.cpl))*1.15||1;const plotH=H-pad-30,plotW=W-pad-15;let svg=`<svg viewBox="0 0 ${W} ${H}">`;
+  for(let i=0;i<=4;i++){const y=pad+plotH*(i/4);svg+=`<line class="gridline" x1="${pad}" y1="${y}" x2="${W-10}" y2="${y}"/><text class="axis-l" x="${pad-6}" y="${y+4}" text-anchor="end">₪${Math.round(maxCpl*(1-i/4))}</text>`;}
+  const bw=Math.min(70,plotW/data.length-20);
+  data.forEach((d,i)=>{const h=plotH*(d.cpl/maxCpl);const x=pad+20+i*(plotW/data.length);const y=pad+plotH-h;svg+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="5" fill="${d.c}"/><text class="axis-l" x="${x+bw/2}" y="${H-8}" text-anchor="middle" style="fill:var(--ink-dim);font-size:12px">${d.n}</text><text class="mono" x="${x+bw/2}" y="${y-6}" text-anchor="middle" style="fill:var(--ink);font-size:12px;font-weight:600">₪${Math.round(d.cpl)}</text>`;});
+  svg+=`</svg>`;document.getElementById('tvCompareChart').innerHTML=svg;
+}
+document.getElementById('grpIn').oninput=e=>{tvState.grp=+e.target.value||0;renderTV();};
+document.getElementById('cppIn').oninput=e=>{tvState.cpp=+e.target.value||0;renderTV();};
+document.getElementById('audIn').oninput=e=>{tvState.aud=+e.target.value||0;renderTV();};
+document.getElementById('tvCvrSlider').oninput=e=>{tvState.cvr=+e.target.value/100;renderTV();};
+document.getElementById('haloSlider').oninput=e=>{tvState.halo=+e.target.value;document.getElementById('haloVal').textContent='+'+tvState.halo+'%';renderTV();};
+
+/* ===== TAB 4 PLANNER ===== */
+function plannerChannels(){return Object.values(DATA).filter(c=>c.key!=='tv'||DATA.tv.cost>0||plan.tv>0).filter(c=>c.key!=='tv'?true:true);}
+function renderPlanner(){
+  const list=Object.values(DATA);
+  // build inputs
+  document.getElementById('plannerInputs').innerHTML=list.map(c=>{
+    const sp=plan[c.key]||0;const leads=leadsAtSpend(c,sp);const cpl=sp>0?sp/leads:0;
+    const maxB = Math.max(c.cost*4, 1500000);
+    return `<div class="chan-input"><div class="ci-name"><i class="dot" style="background:${c.color}"></i>${c.name}${c.bench?' <span class="pill" style="background:rgba(154,167,184,.12);color:var(--ink-faint);font-size:9px">bm</span>':''}</div>
+      <div><input type="range" class="plSlider" data-k="${c.key}" min="0" max="${Math.round(maxB)}" step="10000" value="${sp}"><input type="number" class="plNum" data-k="${c.key}" value="${Math.round(sp)}" step="10000" style="margin-top:8px;font-size:12px;padding:6px 8px"></div>
+      <div class="ci-out"><b>${fmt(leads)}</b> לידים<br>CPL ₪${Math.round(cpl)||0}</div></div>`;
+  }).join('');
+  document.querySelectorAll('.plSlider').forEach(s=>s.oninput=e=>{plan[e.target.dataset.k]=+e.target.value;computePlanner();});
+  document.querySelectorAll('.plNum').forEach(s=>s.onchange=e=>{plan[e.target.dataset.k]=+e.target.value||0;renderPlanner();});
+  computePlanner();drawSatChart();
+}
+function computePlanner(){
+  const list=Object.values(DATA);const cvr=lagState.cvr;const lag=lagState.lag;
+  let totLeads=0,totCost=0,totEnroll=0;
+  list.forEach(c=>{const sp=plan[c.key]||0;if(sp<=0)return;let leads=leadsAtSpend(c,sp);
+    if(c.key==='google'){leads+=tvHaloLeads;} // halo adds to google
+    totLeads+=leads;totCost+=sp;totEnroll+=leads*cvr*(1+c.cycle*lag/6);
+  });
+  document.getElementById('plTotal').textContent=shek(totCost);
+  document.getElementById('plLeads').textContent=fmt(totLeads);
+  document.getElementById('plEnroll').textContent=fmt(totEnroll);
+  document.getElementById('plCpa').textContent=totEnroll>0?'₪'+Math.round(totCost/totEnroll).toLocaleString('en-US'):'—';
+  document.getElementById('plCpl').textContent=totLeads>0?'₪'+Math.round(totCost/totLeads):'—';
+  document.getElementById('plLag').textContent=lag+' חודשים';
+  // refresh planner input outputs without full rebuild
+  document.querySelectorAll('.chan-input').forEach((row,i)=>{const c=list[i];const sp=plan[c.key]||0;const leads=leadsAtSpend(c,sp);const cpl=sp>0?sp/leads:0;const out=row.querySelector('.ci-out');if(out)out.innerHTML=`<b>${fmt(leads)}</b> לידים<br>CPL ₪${Math.round(cpl)||0}`;});
+  window._plan={totLeads,totCost,totEnroll};
+  drawSatChart();
+}
+function drawSatChart(){
+  const list=Object.values(DATA).filter(c=>(plan[c.key]||0)>0||c.cost>0);
+  const W=820,H=300,pad=50;const plotH=H-pad-30,plotW=W-pad-20;
+  const maxSpend=Math.max(...list.map(c=>Math.max(plan[c.key]||0,c.cost)*1.6),800000);
+  const maxLeads=Math.max(...list.map(c=>leadsAtSpend(c,maxSpend)))*1.1;
+  let svg=`<svg viewBox="0 0 ${W} ${H}">`;
+  for(let i=0;i<=4;i++){const y=pad+plotH*(i/4);svg+=`<line class="gridline" x1="${pad}" y1="${y}" x2="${W-10}" y2="${y}"/><text class="axis-l" x="${pad-6}" y="${y+4}" text-anchor="end">${fmt(maxLeads*(1-i/4))}</text>`;}
+  for(let i=0;i<=4;i++){const x=pad+plotW*(i/4);svg+=`<text class="axis-l" x="${x}" y="${H-10}" text-anchor="middle">${shek(maxSpend*i/4)}</text>`;}
+  list.forEach(c=>{
+    let path='';for(let i=0;i<=40;i++){const sp=maxSpend*i/40;const l=leadsAtSpend(c,sp);const x=pad+plotW*(sp/maxSpend);const y=pad+plotH*(1-l/maxLeads);path+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)+' ';}
+    svg+=`<path d="${path}" fill="none" stroke="${c.color}" stroke-width="2" opacity=".85"/>`;
+    const sp=plan[c.key]||0;if(sp>0){const l=leadsAtSpend(c,sp);const x=pad+plotW*(sp/maxSpend);const y=pad+plotH*(1-l/maxLeads);svg+=`<circle cx="${x}" cy="${y}" r="5" fill="${c.color}" stroke="#fff" stroke-width="2" onmousemove="showTip(event,'<div class=&quot;tt-t&quot;>${c.name}</div><div class=&quot;tt-r&quot;>תקציב<b>${shek(sp)}</b></div><div class=&quot;tt-r&quot;>לידים<b>${fmt(l)}</b></div>')" onmouseleave="hideTip()" style="cursor:pointer"/>`;}
+  });
+  svg+=`<text class="axis-l" x="${pad}" y="${pad-14}" style="fill:var(--ink-dim)">לידים ↑ · תקציב →</text></svg>`;
+  document.getElementById('satChart').innerHTML=svg;
+  // legend
+}
+document.getElementById('plReset').onclick=()=>{plan={meta:793950,google:570746,tv:DATA.tv.cost,linkedin:120000,tiktok:88000};renderPlanner();};
+document.getElementById('plSave').onclick=()=>{
+  if(scenarios.length>=3){alert('אפשר לשמור עד 3 תרחישים. מחק אחד כדי להוסיף.');return;}
+  const p=window._plan;const names=['שמרני','מאוזן','אגרסיבי'];
+  scenarios.push({name:names[scenarios.length]||('תרחיש '+(scenarios.length+1)),plan:{...plan},leads:p.totLeads,cost:p.totCost,enroll:p.totEnroll,lag:lagState.lag,cvr:lagState.cvr});
+  renderScenarios();
+  document.querySelector('[data-tab="scenarios"]').click();
+};
+
+/* ===== TAB 5 SCENARIOS ===== */
+let scenarios=[];
+function renderScenarios(){
+  document.getElementById('scnEmpty').style.display=scenarios.length?'none':'flex';
+  if(!scenarios.length){document.getElementById('scnCards').innerHTML='';document.getElementById('scnChart').innerHTML='';return;}
+  const best=Math.max(...scenarios.map(s=>s.enroll));
+  document.getElementById('scnCards').innerHTML=scenarios.map((s,i)=>{
+    const win=s.enroll===best;
+    return `<div class="scn-card ${win?'win':''}">${win?'<span class="scn-tag">מוביל</span>':''}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:15px">${s.name}</b><button class="btn-ghost no-print" style="padding:4px 10px;font-size:11px" onclick="delScn(${i})">מחק</button></div>
+      <div class="scenario-row"><span>הרשמות חזויות</span><b class="mono" style="color:var(--accent);font-size:16px">${fmt(s.enroll)}</b></div>
+      <div class="scenario-row"><span>סך לידים</span><b class="mono">${fmt(s.leads)}</b></div>
+      <div class="scenario-row"><span>תקציב</span><b class="mono">${shek(s.cost)}</b></div>
+      <div class="scenario-row"><span>CPA</span><b class="mono">₪${Math.round(s.cost/s.enroll)}</b></div>
+      <div class="scenario-row"><span>Lag</span><b class="mono">${s.lag} ח׳ · ${(s.cvr*100).toFixed(0)}% המרה</b></div>
+      <div style="margin-top:12px;font-size:11px;color:var(--ink-faint)">${Object.entries(s.plan).filter(([k,v])=>v>0).map(([k,v])=>`${DATA[k].name}: ${shek(v)}`).join(' · ')}</div>
+    </div>`;
+  }).join('');
+  // chart
+  const W=820,H=240,pad=50;const plotH=H-pad-30,plotW=W-pad-20;const maxE=best*1.15;let svg=`<svg viewBox="0 0 ${W} ${H}">`;
+  for(let i=0;i<=4;i++){const y=pad+plotH*(i/4);svg+=`<line class="gridline" x1="${pad}" y1="${y}" x2="${W-10}" y2="${y}"/><text class="axis-l" x="${pad-6}" y="${y+4}" text-anchor="end">${fmt(maxE*(1-i/4))}</text>`;}
+  const bw=Math.min(110,plotW/scenarios.length-40);
+  scenarios.forEach((s,i)=>{const h=plotH*(s.enroll/maxE);const x=pad+40+i*(plotW/scenarios.length);const y=pad+plotH-h;const col=s.enroll===best?'var(--accent)':'var(--meta)';svg+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="6" fill="${col}"/><text class="axis-l" x="${x+bw/2}" y="${H-8}" text-anchor="middle" style="fill:var(--ink-dim);font-size:13px">${s.name}</text><text class="mono" x="${x+bw/2}" y="${y-7}" text-anchor="middle" style="fill:var(--ink);font-size:14px;font-weight:700">${fmt(s.enroll)}</text>`;});
+  svg+=`</svg>`;document.getElementById('scnChart').innerHTML=svg;
+}
+function delScn(i){scenarios.splice(i,1);renderScenarios();}
+
+/* ===== TAB 6 OPTIMIZE ===== */
+let optState={budget:1360000,strat:'volume'};
+function renderOptimize(){
+  const ch=channels();const {budget,strat}=optState;
+  const baseCost=ch.reduce((s,c)=>s+c.cost,0);
+  const current=ch.map(c=>({...c,cur:budget*(c.cost/baseCost)}));
+  let weights;
+  if(strat==='efficiency')weights=ch.map(c=>Math.pow(c.leads/c.cost,1.8));
+  else if(strat==='volume')weights=ch.map(c=>c.leads*Math.pow(c.leads/c.cost,0.5));
+  else weights=ch.map(c=>Math.sqrt(c.leads)*(c.leads/c.cost));
+  const wsum=weights.reduce((a,b)=>a+b,0);
+  const rec=current.map((c,i)=>({...c,rec:budget*(weights[i]/wsum)}));
+  function chEnroll(c,spend){const scale=spend/c.cost;const sat=Math.pow(scale,c.sat);return c.leads*sat*lagState.cvr*(1+c.cycle*lagState.lag/6);}
+  let curE=0,recE=0;rec.forEach(c=>{curE+=chEnroll(c,c.cur);recE+=chEnroll(c,c.rec);});
+  const gain=Math.round(recE-curE);
+  document.getElementById('optGain').textContent=(gain>=0?'+':'')+fmt(gain);
+  document.getElementById('optGainBar').style.width=Math.min(100,Math.abs(gain)/curE*100*4)+'%';
+  document.getElementById('optBudgetVal').textContent=shek(budget);
+  drawOptChart(rec,budget);
+  document.getElementById('optTable').innerHTML=`<table><thead><tr><th>ערוץ</th><th>נוכחי</th><th>מומלץ</th><th>שינוי</th></tr></thead><tbody>`+rec.map(c=>{const diff=c.rec-c.cur;return `<tr><td><span class="ch-name"><i class="dot" style="background:${c.color}"></i>${c.name}</span></td><td class="mono">${shek(c.cur)}</td><td class="mono"><b>${shek(c.rec)}</b></td><td class="mono" style="color:${diff>=0?'var(--good)':'var(--bad)'}">${diff>=0?'+':''}${shek(diff)}</td></tr>`;}).join('')+`</tbody></table>`;
+  const big=[...rec].sort((a,b)=>(b.rec-b.cur)-(a.rec-a.cur))[0];const small=[...rec].sort((a,b)=>(a.rec-a.cur)-(b.rec-b.cur))[0];
+  const sn={volume:'מקסום נפח',efficiency:'מקסום יעילות',balanced:'מאוזן'}[strat];
+  document.getElementById('optInsight').innerHTML=`באסטרטגיית <b>${sn}</b>, המודל ממליץ להגדיל את <b style="color:${big.color}">${big.name}</b> ולצמצם את <b style="color:${small.color}">${small.name}</b> — תוספת של כ-${fmt(Math.abs(gain))} הרשמות מאותו תקציב, רק על ידי פיצול מחדש.`;
+}
+function drawOptChart(rec,budget){
+  const W=560,H=260,pad=46;const plotH=H-pad-30,plotW=W-pad-20;const maxV=Math.max(...rec.map(c=>Math.max(c.cur,c.rec)))*1.15;
+  let svg=`<svg viewBox="0 0 ${W} ${H}">`;
+  for(let i=0;i<=4;i++){const y=pad+plotH*(i/4);svg+=`<line class="gridline" x1="${pad}" y1="${y}" x2="${W-10}" y2="${y}"/><text class="axis-l" x="${pad-6}" y="${y+4}" text-anchor="end">${shek(maxV*(1-i/4))}</text>`;}
+  const groupW=plotW/rec.length;
+  rec.forEach((c,i)=>{const gx=pad+12+i*groupW;const hCur=plotH*(c.cur/maxV),hRec=plotH*(c.rec/maxV);svg+=`<rect x="${gx}" y="${pad+plotH-hCur}" width="26" height="${hCur}" rx="4" fill="var(--ink-faint)" opacity=".6" onmousemove="showTip(event,'<div class=&quot;tt-t&quot;>${c.name} · נוכחי</div><div class=&quot;tt-r&quot;>תקציב<b>${shek(c.cur)}</b></div>')" onmouseleave="hideTip()" style="cursor:pointer"/><rect x="${gx+30}" y="${pad+plotH-hRec}" width="26" height="${hRec}" rx="4" fill="${c.color}" onmousemove="showTip(event,'<div class=&quot;tt-t&quot;>${c.name} · מומלץ</div><div class=&quot;tt-r&quot;>תקציב<b>${shek(c.rec)}</b></div>')" onmouseleave="hideTip()" style="cursor:pointer"/><text class="axis-l" x="${gx+28}" y="${H-8}" text-anchor="middle" style="fill:var(--ink-dim);font-size:11px">${c.name}</text>`;});
+  svg+=`</svg>`;document.getElementById('optChart').innerHTML=svg;
+}
+document.getElementById('optBudget').oninput=e=>{optState.budget=+e.target.value;renderOptimize();};
+document.getElementById('optSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#optSeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');optState.strat=b.dataset.strat;renderOptimize();};
+
+/* ===== DATA PANEL WIRING ===== */
+document.getElementById('dataBtn').onclick=()=>{const p=document.getElementById('dataPanel');p.style.display=p.style.display==='none'?'block':'none';};
+document.getElementById('refreshBtn').onclick=doRefresh;
+document.getElementById('restoreBtn').onclick=restoreEmbedded;
+// optional: pre-fill published URLs here to enable one-click refresh on GitHub Pages
+// document.getElementById('urlGoogle').value='https://docs.google.com/.../pub?gid=...&output=csv';
+// document.getElementById('urlMeta').value='https://docs.google.com/.../pub?gid=...&output=csv';
+
+/* ===== INIT ===== */
+renderTV();
+renderOverview();
+renderLag();
+renderPlanner();
+renderScenarios();
+renderOptimize();
+</script>
+</body>
+</html>
